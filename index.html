@@ -148,7 +148,7 @@ footer{position:relative;z-index:2;margin-top:40px;background:#050302;color:var(
 @media(max-width:900px){.top,.body{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){header nav{display:none}.about>p{font-size:18px}.thumbs button{flex-basis:108px}.window{opacity:.08}}
 @media(pointer:coarse){#dark{display:none}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -288,9 +288,8 @@ addEventListener('pointerdown',e=>{if(RM)return;for(let i=0;i<5;i++){const s=doc
    owl.animate([{transform:`translate(${x0}px,${y0+20}px) scale(.4)`,opacity:0},{transform:`translate(${x0-20}px,${y0-60}px) scale(.9) rotate(-8deg)`,opacity:1,offset:.15},
      {transform:`translate(${x0-W*.25}px,${y0-220}px) scale(1.1) rotate(6deg)`,opacity:1,offset:.5},{transform:`translate(${-140}px,${-120}px) scale(1.3) rotate(-10deg)`,opacity:1}],{duration:2000,easing:'cubic-bezier(.4,0,.7,1)'})};
  b.onclick=async()=>{if(busy)return;busy=true;note.textContent='';
-  if(RM){lbl.textContent='Thank you, my child.';await wait(3000);lbl.textContent='Add to wishlist';busy=false;return}
   snd.creak(1.1,.06);b.classList.add('open');
-  await wait(300);flyOwl();snd.flaps();snd.hoot();
+  await wait(300);if(!RM)flyOwl();snd.flaps();snd.hoot();
   await wait(400);B.classList.add('stare');snd.drone();snd.breath();
   await wait(900);b.classList.remove('open');snd.thud();lbl.textContent='Thank you, my child.';b.classList.add('done');
   await wait(3000);B.classList.remove('stare');
