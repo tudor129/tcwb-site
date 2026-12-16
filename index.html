@@ -102,7 +102,7 @@ main{position:relative;z-index:2}
 #wishbtn:active .lid{transform:translateY(1px)}
 #wishbtn.open .lid{transform:rotate(-9deg) translate(6px,-16px);transition:transform .35s cubic-bezier(.2,.9,.3,1.3)}
 #wishbtn.done .lid{filter:brightness(1.2) drop-shadow(0 0 12px rgba(240,140,60,.6))}
-.wishnote{min-height:1.4em;margin:10px 0 0;font-size:15px;color:var(--mut);text-align:center;font-style:italic}
+.wishnote{min-height:1.4em;margin:10px 0 0;font-size:15px;color:var(--glow);text-align:center}
 /* the owl */
 .owl{position:fixed;z-index:37;width:110px;height:84px;filter:drop-shadow(0 0 2px rgba(255,170,110,.4));left:0;top:0;pointer-events:none;opacity:0}
 .owl .w{transform-origin:37px 30px;animation:flap .16s infinite alternate ease-in-out}
@@ -291,9 +291,9 @@ addEventListener('pointerdown',e=>{if(RM)return;for(let i=0;i<5;i++){const s=doc
   snd.creak(1.1,.06);b.classList.add('open');
   await wait(300);if(!RM)flyOwl();snd.flaps();snd.hoot();
   await wait(400);B.classList.add('stare');snd.drone();snd.breath();
-  await wait(900);b.classList.remove('open');snd.thud();lbl.textContent='Thank you, my child.';b.classList.add('done');
+  await wait(900);b.classList.remove('open');snd.thud();lbl.textContent='Thank you, my child.';b.classList.add('done');note.textContent='Steam page coming soon.';
   await wait(3000);B.classList.remove('stare');
-  await wait(3200);b.classList.remove('done');lbl.textContent='Add to wishlist';busy=false};
+  await wait(3200);b.classList.remove('done');lbl.textContent='Add to wishlist';note.textContent='';busy=false};
 }
 
 /* ---------- media viewer ---------- */
