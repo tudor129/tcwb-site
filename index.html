@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Cross We Bear</title>
-<meta name="claude:search" content="A Steam-store-style presentation page for The Cross We Bear, a horror caretaker game set in a candlelit church. Visitors browse key art and media, read the game description, and press a coffin-shaped Add to wishlist button that creaks open and releases an owl while the priest in the key art stares back. Dark brown and blood red with gothic lettering.">
+<meta name="claude:search" content="A Steam-store-style presentation page for The Cross We Bear, a horror caretaker game set in a candlelit church. Visitors browse key art and media, read the game description, and press a coffin-shaped Add to wishlist button that creaks open and releases an owl while the priest in the key art stares with glowing eyes. Dark brown and blood red with gothic lettering.">
 <meta name="description" content="The Cross We Bear: tend the church grounds, bury the dead, and try not to question your priest's late-night... hobbies. A caretaker sim with a body count.">
 <meta property="og:image" content="keyart.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,7 +80,7 @@ main{position:relative;z-index:2}
 .thumbs .slot b{font-size:16px}.thumbs .slot span{display:none}
 
 .side{display:flex;flex-direction:column}
-.side img{aspect-ratio:16/9;object-fit:cover;width:100%;height:auto}
+
 .side .txt{padding:16px 18px 18px;display:flex;flex-direction:column;gap:14px;flex:1}
 .short{font-size:17px;color:#e6dac6;margin:0}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:16px;margin:0}
@@ -108,24 +108,17 @@ main{position:relative;z-index:2}
 .owl .w{transform-origin:37px 30px;animation:flap .16s infinite alternate ease-in-out}
 .owl .w2{animation-delay:-.08s}
 @keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(-.55)}}
-/* the priest's eyes: the key art itself goes dark, only his eyes stay lit */
-#vision{position:fixed;inset:0;z-index:36;overflow:hidden;pointer-events:none;opacity:0;background:#000;transition:opacity .7s}
-#vision .art{position:absolute;left:50%;top:44%;width:max(150vw,150vh*1.745);aspect-ratio:1232/706;transform-origin:20.4% 21%;transform:translate(-20.4%,-21%) scale(1);transition:transform 4s cubic-bezier(.2,0,.3,1)}
-#vision .art>.bg{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.45) saturate(.7) contrast(1.15);transition:filter 1.6s ease-in}
-#vision .eyes{position:absolute;left:16.64%;top:18.41%;width:7.71%;height:5.67%;opacity:0;transition:opacity 1.2s ease-in;filter:brightness(1.2)}
-#vision .gl{position:absolute;width:2.8%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;opacity:0;mix-blend-mode:screen;
-  background:radial-gradient(closest-side,rgba(255,200,70,.55),rgba(255,120,20,.18) 45%,transparent);transition:opacity 1.4s ease-in}
-#vision .gl.l{left:18.59%;top:20.89%}#vision .gl.r{left:22.28%;top:21.1%}
-#vision::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 55% 45% at 50% 44%,transparent 20%,rgba(0,0,0,.92) 100%)}
-#vision p{position:absolute;z-index:1;left:0;right:0;bottom:14vh;margin:0;text-align:center;font:600 clamp(26px,3.6vw,44px)/1 "Grenze Gotisch",serif;letter-spacing:.04em;color:#cfc2ad;opacity:0;transition:opacity 1.4s}
-body.vision #vision{opacity:1}
-body.vision #vision .art{transform:translate(-20.4%,-21%) scale(1.22)}
-body.vision.look #vision .art>.bg{filter:brightness(.26) saturate(.6) contrast(1.1)}
-body.vision.look #vision .eyes{opacity:1;animation:stare 3s .9s infinite}
-body.vision.look #vision .gl{opacity:1;animation:stare 3s .9s infinite}
+/* the priest in the key art: on wishlist, the picture dims and his own eyes light up */
+.ka{position:relative;width:100%;aspect-ratio:1232/706;overflow:hidden}
+.stage .ka{position:absolute;left:0;top:50%;transform:translateY(-50%)}
+.ka .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter 1.4s ease}
+.ka .eyes{position:absolute;left:16.64%;top:18.41%;width:7.71%;height:5.67%;opacity:0;transition:opacity 1.2s ease-in;pointer-events:none}
+.ka .gl{position:absolute;width:5%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;opacity:0;mix-blend-mode:screen;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,200,70,.6),rgba(255,120,20,.2) 45%,transparent);transition:opacity 1.4s ease-in}
+.ka .gl.l{left:18.59%;top:20.89%}.ka .gl.r{left:22.28%;top:21.1%}
+body.stare .ka .bg{filter:brightness(.3) saturate(.6) contrast(1.1)}
+body.stare .ka .eyes,body.stare .ka .gl{opacity:1;animation:stare 3s .9s infinite}
 @keyframes stare{0%,100%{filter:brightness(1.2)}46%{filter:brightness(1.5)}48%{filter:brightness(.6)}50%{filter:brightness(1.6)}}
-body.vision.jolt #vision .art{transition:transform .09s ease-out;transform:translate(-20.4%,-21%) scale(1.4)}
-body.vision.say #vision p{opacity:1}
 
 /* body */
 .body{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
@@ -183,7 +176,7 @@ footer{position:relative;z-index:2;margin-top:40px;background:#050302;color:var(
         <div class="vnav"><button class="btn ghost sm" id="prev" aria-label="Previous">‹ Prev</button><span id="vcap"></span><button class="btn ghost sm" id="next" aria-label="Next">Next ›</button></div>
       </div>
       <aside class="side panel">
-        <img src="keyart-sm.jpg" alt="The Cross We Bear key art: a stern priest with a staff beside the young caretaker praying by candlelight" width="480" height="275">
+        <div class="ka"><img class="bg" src="keyart-sm.jpg" alt="The Cross We Bear key art: a stern priest with a staff beside the young caretaker praying by candlelight"><img class="eyes" src="eyes.png" alt=""><i class="gl l"></i><i class="gl r"></i></div>
         <div class="txt">
           <p class="short">Tend the church grounds, bury the dead, and try not to question your priest's late-night... hobbies. A caretaker sim with a body count.</p>
           <dl class="facts"><dt>Release date</dt><dd class="tbd">To be announced</dd><dt>Developer</dt><dd>Pustnic Games</dd></dl>
@@ -241,10 +234,6 @@ footer{position:relative;z-index:2;margin-top:40px;background:#050302;color:var(
 <footer><span>The Cross We Bear, a game by Pustnic Games</span><span>Windows (PC) · Release date to be announced</span></footer>
 
 <svg class="owl" id="owl" viewBox="0 0 74 56" aria-hidden="true"><path class="w" d="M30 28C20 16 8 14 0 18c8 2 12 8 14 14 6-4 12-5 16-4Z" fill="#0a0605"/><path class="w w2" d="M44 28c10-12 22-14 30-10-8 2-12 8-14 14-6-4-12-5-16-4Z" fill="#0a0605"/><path d="M37 16c-6 0-9 4-9 10 0 9 4 18 9 18s9-9 9-18c0-6-3-10-9-10Z" fill="#0a0605"/><path d="M29 17l3-6 3 6M45 17l-3-6-3 6" fill="#0a0605"/></svg>
-<div id="vision" aria-hidden="true">
-  <div class="art"><img class="bg" src="keyart.jpg" alt=""><img class="eyes" src="eyes.png" alt=""><i class="gl l"></i><i class="gl r"></i></div>
-  <p>Thank you, my child.</p>
-</div>
 <script>
 {
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -299,25 +288,22 @@ addEventListener('pointerdown',e=>{if(RM)return;for(let i=0;i<5;i++){const s=doc
    owl.animate([{transform:`translate(${x0}px,${y0+20}px) scale(.4)`,opacity:0},{transform:`translate(${x0-20}px,${y0-60}px) scale(.9) rotate(-8deg)`,opacity:1,offset:.15},
      {transform:`translate(${x0-W*.25}px,${y0-220}px) scale(1.1) rotate(6deg)`,opacity:1,offset:.5},{transform:`translate(${-140}px,${-120}px) scale(1.3) rotate(-10deg)`,opacity:1}],{duration:2000,easing:'cubic-bezier(.4,0,.7,1)'})};
  b.onclick=async()=>{if(busy)return;busy=true;note.textContent='';
-  if(RM){lbl.textContent='Wishlisted';note.textContent="Thank you, my child.";await wait(3000);lbl.textContent='Add to wishlist';note.textContent='';busy=false;return}
+  if(RM){lbl.textContent='Thank you, my child.';await wait(3000);lbl.textContent='Add to wishlist';busy=false;return}
   snd.creak(1.1,.06);b.classList.add('open');
   await wait(300);flyOwl();snd.flaps();snd.hoot();
-  await wait(350);B.classList.add('vision');snd.drone();
-  await wait(900);B.classList.add('look');snd.breath();
-  await wait(2600);B.classList.add('jolt');snd.sting();
-  await wait(260);B.classList.add('say');
-  await wait(1500);B.classList.remove('vision','look','jolt','say');
-  await wait(500);b.classList.remove('open');snd.thud();lbl.textContent='Wishlisted';b.classList.add('done');note.textContent="Thank you, my child.";
-  await wait(3200);b.classList.remove('done');lbl.textContent='Add to wishlist';note.textContent='';busy=false};
+  await wait(400);B.classList.add('stare');snd.drone();snd.breath();
+  await wait(900);b.classList.remove('open');snd.thud();lbl.textContent='Thank you, my child.';b.classList.add('done');
+  await wait(3000);B.classList.remove('stare');
+  await wait(3200);b.classList.remove('done');lbl.textContent='Add to wishlist';busy=false};
 }
 
 /* ---------- media viewer ---------- */
 /* Gallery items. Replace a {slot:...} entry with {src:'media/shots/name.jpg', th:'media/shots/name-th.jpg'} when screenshots arrive. */
-const MEDIA=[{src:'keyart.jpg',th:'keyart-sm.jpg',cap:'Key art'},{slot:'Screenshot'},{slot:'Screenshot'},{slot:'Screenshot'},{slot:'Screenshot'}];
+const MEDIA=[{src:'keyart.jpg',th:'keyart-sm.jpg',cap:'Key art',ka:1},{slot:'Screenshot'},{slot:'Screenshot'},{slot:'Screenshot'},{slot:'Screenshot'}];
 let mi=0;
 const slotHTML=(t,s)=>`<div class="slot"><b>${t}</b><span>${s}</span></div>`;
 function drawMedia(){const m=MEDIA[mi];
-  $('#stage').innerHTML=m.slot?slotHTML(m.slot+' '+mi,'Coming soon'):`<img src="${m.src}" alt="The Cross We Bear ${m.cap.toLowerCase()}">`;
+  $('#stage').innerHTML=m.slot?slotHTML(m.slot+' '+mi,'Coming soon'):(m.ka?`<div class="ka"><img class="bg" src="${m.src}" alt="The Cross We Bear ${m.cap.toLowerCase()}"><img class="eyes" src="eyes.png" alt=""><i class="gl l"></i><i class="gl r"></i></div>`:`<img src="${m.src}" alt="The Cross We Bear ${m.cap.toLowerCase()}">`);
   $('#thumbs').innerHTML=MEDIA.map((x,i)=>`<button role="tab" aria-current="${i===mi}" aria-label="${x.cap||x.slot+' '+i}" data-i="${i}">${x.slot?slotHTML(String(i),''):`<img src="${x.th}" alt="" loading="lazy">`}</button>`).join('');
   $('#vcap').textContent=`${mi+1} / ${MEDIA.length}`;$('#thumbs').children[mi].scrollIntoView({block:'nearest',inline:'nearest'})}
 $('#thumbs').onclick=e=>{const b=e.target.closest('button');if(b){mi=+b.dataset.i;drawMedia()}};
