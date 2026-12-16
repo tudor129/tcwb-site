@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Cross We Bear</title>
+<meta name="description" content="The Cross We Bear: tend the church grounds, bury the dead, and try not to question your priest's late-night... hobbies. A caretaker sim with a body count.">
+<meta property="og:image" content="keyart.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Alegreya:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0806;--pan:rgba(20,13,10,.94);--pan2:#21160f;--line:#3b2a1f;--ink:#efe4d2;--mut:#b5a28d;--wax:#f1e6cf;--flame:#ffb54a;--glow:#f0a04b;--blood:#c42a1f;--blood2:#8e1a13;--stone:#2a1e17}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:80px}
+body{margin:0;color:var(--ink);font:18px/1.6 Alegreya,Georgia,serif;overflow-x:clip;
+  background:
+   radial-gradient(60% 45% at 12% -5%,rgba(170,30,22,.32) 0%,transparent 70%),
+   radial-gradient(55% 40% at 88% 105%,rgba(214,120,40,.18) 0%,transparent 70%),
+   var(--bg);background-attachment:fixed}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
+h1,h2,h3{font-family:"Grenze Gotisch",Georgia,serif;font-weight:800;line-height:1;margin:0;letter-spacing:.01em}
+p{margin:0 0 1em}
+img{max-width:100%;display:block}
+
+/* stained-glass lattice, top left, like the window in the key art */
+.window{position:fixed;left:-60px;top:-40px;width:min(46vw,560px);aspect-ratio:3/4;z-index:0;pointer-events:none;opacity:.13;
+  background:repeating-linear-gradient(45deg,transparent 0 46px,#ff6b4a 46px 49px),repeating-linear-gradient(-45deg,transparent 0 46px,#ff6b4a 46px 49px);
+  -webkit-mask:radial-gradient(closest-side,#000 30%,transparent);mask:radial-gradient(closest-side,#000 30%,transparent)}
+/* grain */
+body::after{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* darkness that follows the hand holding the candle */
+#dark{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:.32;transition:opacity 1.2s ease;
+  background:radial-gradient(circle 340px at var(--mx,50%) var(--my,40%),transparent 0,rgba(5,3,2,.25) 45%,rgba(5,3,2,.78) 100%)}
+body.dim #dark{opacity:1;transition:opacity .5s ease}
+body.dim #dark{background:radial-gradient(circle 140px at var(--mx,50%) var(--my,40%),rgba(5,3,2,.4) 0,rgba(2,1,1,.93) 70%)}
+
+/* top bar */
+header{position:fixed;top:0;left:0;right:0;z-index:35;display:flex;align-items:center;gap:16px;padding:12px max(16px,3vw);background:linear-gradient(rgba(10,6,5,.96) 55%,rgba(10,6,5,0))}
+.brand{font:800 26px/1 "Grenze Gotisch",Georgia,serif;color:var(--ink);text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.brand svg{width:16px;height:22px}
+header nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
+header nav a{color:var(--mut);text-decoration:none;padding:10px 12px;white-space:nowrap;font-weight:600}
+header nav a:hover{color:var(--ink)}
+.snd{background:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;color:var(--mut);white-space:nowrap;cursor:pointer}
+.snd[aria-pressed=true]{color:var(--ink);border-color:var(--glow)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:12px 22px;border:0;background:var(--blood);color:#fff4ea;font-weight:700;font-size:18px;text-decoration:none;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,210,180,.35),inset 0 -3px 0 rgba(0,0,0,.35);transition:transform .12s,background .4s,box-shadow .6s}
+.btn:hover{background:#d23426}
+.btn:active{transform:translateY(2px)}
+.btn.ghost{background:var(--pan2);color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 -3px 0 rgba(0,0,0,.4)}
+.btn.ghost:hover{background:#2c1e15}
+.btn.sm{min-height:40px;padding:8px 14px;font-size:16px}
+
+/* store page */
+main{position:relative;z-index:2}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(16px,3vw)}
+.panel{background:var(--pan);border:1px solid var(--line)}
+.lead{padding-top:96px}
+.lead h1{font-size:clamp(46px,7vw,80px);font-weight:800;color:var(--wax);text-shadow:0 2px 0 #000,0 0 28px rgba(240,160,75,.18)}
+.lead h1 .o{display:inline-block;width:.6em;height:.78em;vertical-align:-.02em;margin:0 .02em}
+.crumb{color:var(--mut);font-size:16px;margin:0 0 6px}
+.top{align-items:start;display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.viewer{padding:12px}
+.stage{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.stage img{width:100%;height:100%;object-fit:cover}
+.thumbs{scrollbar-width:thin;scrollbar-color:var(--line) transparent;display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:6px}
+.thumbs button{flex:0 0 132px;aspect-ratio:16/9;padding:0;border:2px solid transparent;background:#000;position:relative;opacity:.6;transition:opacity .2s;cursor:pointer}
+.thumbs button[aria-current=true]{border-color:var(--glow);opacity:1}
+.thumbs button:hover{opacity:1}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.vnav{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:10px}
+.vnav span{color:var(--mut);font-size:15px}
+/* empty media slot */
+.slot{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:6px;text-align:center;color:var(--mut);
+  background:radial-gradient(60% 70% at 50% 55%,#24170f 0%,#0d0806 100%);border:2px dashed var(--line)}
+.slot b{font:800 clamp(24px,3.2vw,38px)/1 "Grenze Gotisch",serif;color:var(--glow)}
+.slot span{font-size:15px}
+.thumbs .slot b{font-size:16px}.thumbs .slot span{display:none}
+
+.side{display:flex;flex-direction:column}
+.side img{aspect-ratio:16/9;object-fit:cover;width:100%;height:auto}
+.side .txt{padding:16px 18px 18px;display:flex;flex-direction:column;gap:14px;flex:1}
+.short{font-size:17px;color:#e6dac6;margin:0}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:16px;margin:0}
+.facts dt{color:var(--mut)}.facts dd{margin:0;font-weight:600}
+.tbd{color:var(--mut);font-weight:400;font-style:italic}
+.tags{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0;list-style:none}
+.tags li{background:var(--pan2);color:var(--glow);font-size:15px;padding:3px 10px;border:1px solid var(--line)}
+
+/* add to wishlist: three candles on the button */
+.wishwrap{margin-top:auto;padding-top:34px}
+#wishbtn{position:relative;width:100%;overflow:visible}
+#wishbtn .lbl{position:relative;z-index:1}
+.candles{position:absolute;right:16px;bottom:100%;display:flex;align-items:flex-end;gap:9px;pointer-events:none}
+.cd{position:relative;width:11px;background:linear-gradient(90deg,#d9caa9,var(--wax) 45%,#cdb98f);border-radius:2px 2px 0 0}
+.cd:nth-child(1){height:22px}.cd:nth-child(2){height:30px}.cd:nth-child(3){height:17px}
+.cd::before{content:"";position:absolute;left:5px;top:-5px;width:1.5px;height:6px;background:#2a1a10}
+.cd i{position:absolute;left:50%;bottom:calc(100% + 3px);width:8px;height:15px;margin-left:-4px;border-radius:50% 50% 45% 45%/62% 62% 38% 38%;
+  background:radial-gradient(60% 50% at 50% 78%,#fff6d6 0%,#ffd37a 35%,#ff9a2e 70%,rgba(255,120,30,0) 100%);
+  box-shadow:0 0 14px 4px rgba(255,160,60,.45);transform-origin:50% 100%;animation:flick 2.6s infinite ease-in-out;transition:transform .25s,opacity .25s}
+.cd:nth-child(2) i{animation-duration:3.1s;animation-delay:-.7s}.cd:nth-child(3) i{animation-duration:2.2s;animation-delay:-1.3s}
+@keyframes flick{0%,100%{transform:scale(1,1) skewX(0)}25%{transform:scale(.94,1.08) skewX(3deg)}50%{transform:scale(1.04,.95) skewX(-2deg)}75%{transform:scale(.97,1.04) skewX(2deg)}}
+.cd.out i{animation:none;transform:scale(.1,.4) skewX(-30deg) translateX(-6px);opacity:0}
+.cd u{position:absolute;left:50%;bottom:100%;width:2px;height:26px;margin-left:-1px;opacity:0;background:linear-gradient(transparent,rgba(210,200,190,.5));border-radius:2px;filter:blur(1px)}
+.cd.out u{animation:smoke 1.8s ease-out forwards}
+@keyframes smoke{0%{opacity:.9;transform:translateY(0) scaleY(.5)}60%{opacity:.5;transform:translate(-5px,-18px) scaleY(1.3) skewX(-20deg)}100%{opacity:0;transform:translate(4px,-34px) scaleY(1.6) skewX(15deg)}}
+#wishbtn.cold{background:#3a1210;box-shadow:inset 0 -3px 0 rgba(0,0,0,.4)}
+#wishbtn.shiver{animation:shiver .5s}
+@keyframes shiver{20%{transform:translateX(-2px)}40%{transform:translateX(2px)}60%{transform:translateX(-1px)}80%{transform:translateX(1px)}}
+#wishbtn.done{box-shadow:inset 0 1px 0 rgba(255,210,180,.35),inset 0 -3px 0 rgba(0,0,0,.35),0 0 30px rgba(240,140,60,.45)}
+.wishnote{min-height:1.4em;margin:8px 0 0;font-size:15px;color:var(--mut);text-align:center;font-style:italic}
+/* the one who blew them out */
+.spirit{position:fixed;z-index:31;width:110px;height:200px;pointer-events:none;opacity:0}
+.spirit.go{animation:ghost 2.4s ease-in-out forwards}
+@keyframes ghost{0%{opacity:0;transform:translate(0,10px) scale(.9)}20%{opacity:.5}55%{opacity:.4;transform:translate(-90px,-20px) scale(1)}100%{opacity:0;transform:translate(-200px,-40px) scale(1.05)}}
+
+/* body */
+.body{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
+.about{padding:clamp(20px,3vw,40px)}
+.about>h2{font-size:clamp(36px,4.4vw,50px);margin-bottom:18px;color:var(--wax)}
+.about>p{font-size:19px;max-width:64ch}
+.about>p:first-of-type::first-letter{font:800 3.3em/.8 "Grenze Gotisch",serif;float:left;margin:6px 10px 0 0;color:var(--blood)}
+.gifbox{position:relative;aspect-ratio:16/9;margin:8px 0 34px;border:1px solid var(--line);overflow:hidden;background:#000}
+.gifbox img{width:100%;height:100%;object-fit:cover}
+.about>p.wind{margin-top:6px;font-style:italic;color:var(--mut)}
+.about>p.wind em{color:var(--ink);transition:letter-spacing 1.2s,opacity 1.2s}
+.about>p.wind:hover em{letter-spacing:.06em;opacity:.55}
+
+.sidebar{display:flex;flex-direction:column;gap:18px}
+.box{padding:18px 20px}
+.box h3{font-size:28px;margin-bottom:10px;color:var(--wax)}
+.box table{width:100%;border-collapse:collapse;font-size:16px}
+.box th,.box td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.box th{color:var(--mut);font-weight:600}
+.ok{color:var(--glow)}
+
+footer{position:relative;z-index:2;margin-top:40px;background:#050302;color:var(--mut);font-size:15px;padding:28px max(16px,5vw);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+
+.ash{position:fixed;width:3px;height:3px;border-radius:50%;z-index:32;pointer-events:none;animation:ash 1s ease-out forwards}
+@keyframes ash{to{transform:translate(var(--x),var(--y));opacity:0}}
+
+@media(max-width:900px){.top,.body{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){header nav{display:none}.about>p{font-size:18px}.thumbs button{flex-basis:108px}.window{opacity:.08}}
+@media(pointer:coarse){#dark{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="window" aria-hidden="true"></div>
+<div id="dark" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- pointed arch with a cross, the "O" from the logo -->
+  <symbol id="arch" viewBox="0 0 60 78"><path d="M30 0 C48 10 58 26 58 44 V78 H2 V44 C2 26 12 10 30 0Z" fill="#efe4d2"/><path d="M30 7 C44 16 51 29 51 44 V78 H9 V44 C9 29 16 16 30 7Z" fill="#c42a1f"/><path d="M26 16h8v12h12v8H34v34h-8V36H14v-8h12z" fill="#efe4d2"/></symbol>
+  <symbol id="cross" viewBox="0 0 16 22"><path d="M6 0h4v6h6v4h-6v12H6V10H0V6h6z" fill="#c42a1f"/></symbol>
+</svg>
+
+<header>
+  <a class="brand" href="#store"><svg><use href="#cross"/></svg>The Cross We Bear</a>
+  <nav aria-label="Sections"><a href="#media">Media</a><a href="#about">About</a><a href="#details">Details</a></nav>
+  <button class="snd" id="snd" aria-pressed="false">Sound off</button>
+</header>
+
+<main id="store">
+  <div class="wrap lead">
+    <p class="crumb">Horror · Simulation · Caretaker</p>
+    <h1 aria-label="The Cross We Bear">The Cr<svg class="o" aria-hidden="true"><use href="#arch"/></svg>ss We Bear</h1>
+    <div class="top" id="media">
+      <div class="viewer panel">
+        <div class="stage" id="stage"></div>
+        <div class="thumbs" id="thumbs" role="tablist" aria-label="Media"></div>
+        <div class="vnav"><button class="btn ghost sm" id="prev" aria-label="Previous">‹ Prev</button><span id="vcap"></span><button class="btn ghost sm" id="next" aria-label="Next">Next ›</button></div>
+      </div>
+      <aside class="side panel">
+        <img src="keyart-sm.jpg" alt="The Cross We Bear key art: a stern priest with a staff beside the young caretaker praying by candlelight" width="480" height="275">
+        <div class="txt">
+          <p class="short">Tend the church grounds, bury the dead, and try not to question your priest's late-night... hobbies. A caretaker sim with a body count.</p>
+          <dl class="facts"><dt>Release date</dt><dd class="tbd">To be announced</dd><dt>Developer</dt><dd>Pustnic Games</dd></dl>
+          <ul class="tags" aria-label="Store tags"><li>Horror</li><li>Simulation</li><li>Dark Comedy</li><li>Management</li></ul>
+          <div class="wishwrap">
+            <button class="btn" id="wishbtn" type="button"><span class="candles" aria-hidden="true"><span class="cd"><i></i><u></u></span><span class="cd"><i></i><u></u></span><span class="cd"><i></i><u></u></span></span><span class="lbl">Add to wishlist</span></button>
+            <p class="wishnote" id="wishnote" aria-live="polite"></p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="body">
+      <article class="about panel" id="about">
+        <h2>About This Game</h2>
+        <p>This is your first serious job in a long time, and being the church's new caretaker takes up a lot of your time. During the day, do your best to keep your parishioners happy: clean, sweep, cut and repair your way up the church ladder.</p>
+        <!-- GIF 1: put the file at media/gif-1.gif and replace the .slot div with
+             <img src="media/gif-1.gif" alt="..." loading="lazy"> -->
+        <figure class="gifbox" aria-label="Gameplay GIF 1"><div class="slot"><b>GIF 1</b><span>Daily chores, coming soon</span></div></figure>
+
+        <p>Perform funerals and make sure the dead are treated with respect. Don't just throw them down the hole, take care of them first. Everybody needs pampering, even after death.</p>
+        <figure class="gifbox" aria-label="Gameplay GIF 2"><div class="slot"><b>GIF 2</b><span>Funerals, coming soon</span></div></figure>
+
+        <p>At night, your work is not done. Keep the church grounds free of nosy people, light the candles and make sure the ghosts of those you buried won't haunt you.</p>
+        <figure class="gifbox" aria-label="Gameplay GIF 3"><div class="slot"><b>GIF 3</b><span>Night shift, coming soon</span></div></figure>
+
+        <p>The priest has a few requests of his own. Nothing to worry about, he's a man of God after all. Just dig where he tells you, carry what he asks you to carry, and make sure it's all cleaned up before the first parishioner walks in. And never question his late-night hobbies.</p>
+        <figure class="gifbox" aria-label="Gameplay GIF 4"><div class="slot"><b>GIF 4</b><span>The priest's requests, coming soon</span></div></figure>
+
+        <p class="wind">Strange noises at night? It's a cemetery after all but <em>probably just the wind.</em></p>
+      </article>
+
+      <aside class="sidebar">
+        <div class="box panel" id="details">
+          <h3>Game details</h3>
+          <dl class="facts"><dt>Title</dt><dd>The Cross We Bear</dd><dt>Developer</dt><dd>Pustnic Games</dd><dt>Release date</dt><dd class="tbd">To be announced</dd><dt>Platform</dt><dd>Windows (PC)</dd></dl>
+        </div>
+        <div class="box panel">
+          <h3>Languages</h3>
+          <table><thead><tr><th></th><th>Interface</th><th>Subtitles</th></tr></thead>
+          <tbody><tr><td>English</td><td class="ok">✓</td><td class="ok">✓</td></tr></tbody></table>
+        </div>
+        <div class="box panel">
+          <h3>Store tags</h3>
+          <ul class="tags"><li>Horror</li><li>Simulation</li><li>Dark Comedy</li><li>Management</li><li>First-Person</li></ul>
+        </div>
+        <div class="box panel">
+          <h3>System requirements</h3>
+          <table><tbody><tr><th>OS</th><td>Windows</td></tr><tr><th>Details</th><td>To be announced</td></tr></tbody></table>
+        </div>
+      </aside>
+    </div>
+  </div>
+</main>
+<footer><span>The Cross We Bear, a game by Pustnic Games</span><span>Windows (PC) · Release date to be announced</span></footer>
+
+<svg class="spirit" id="ghost" viewBox="0 0 120 220" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e2d6" stop-opacity=".75"/><stop offset=".55" stop-color="#e9e2d6" stop-opacity=".35"/><stop offset="1" stop-color="#e9e2d6" stop-opacity="0"/></linearGradient><filter id="gb"><feGaussianBlur stdDeviation="5"/></filter></defs>
+  <path d="M60 14c-17 0-26 15-26 32 0 9 2 15-3 22-9 12-15 28-17 52-3 34 0 64 6 94h80c6-30 9-60 6-94-2-24-8-40-17-52-5-7-3-13-3-22 0-17-9-32-26-32Z" fill="url(#gg)" filter="url(#gb)"/>
+  <ellipse cx="52" cy="50" rx="3.5" ry="2.2" fill="#0c0806" opacity=".7" filter="url(#gb)"/><ellipse cx="68" cy="50" rx="3.5" ry="2.2" fill="#0c0806" opacity=".7" filter="url(#gb)"/></svg>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- candlelight follows the pointer ---------- */
+addEventListener('pointermove',e=>{const s=document.documentElement.style;s.setProperty('--mx',e.clientX+'px');s.setProperty('--my',e.clientY+'px')},{passive:true});
+
+/* ---------- sound (all generated, no files) ---------- */
+const snd={on:false,c:null,
+  init(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;const c=this.c=new C();
+    this.out=c.createGain();this.out.gain.value=.8;this.out.connect(c.destination);
+    const n=c.sampleRate*4,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;this.noise=b;
+    /* low night wind */
+    const s=c.createBufferSource();s.buffer=b;s.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=380;bp.Q.value=.8;
+    const g=c.createGain();g.gain.value=.05;s.connect(bp);bp.connect(g);g.connect(this.out);s.start();
+    const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.07;lg.gain.value=220;lfo.connect(lg);lg.connect(bp.frequency);lfo.start();
+    const lfo2=c.createOscillator(),lg2=c.createGain();lfo2.frequency.value=.11;lg2.gain.value=.035;lfo2.connect(lg2);lg2.connect(g.gain);lfo2.start();
+    /* now and then, something in the distance */
+    setInterval(()=>{if(this.on&&Math.random()<.25)Math.random()<.5?this.knock():this.creak()},9000);return true},
+  toggle(){if(!this.c&&!this.init())return;this.on=!this.on;this.on?this.c.resume():this.c.suspend();const b=$('#snd');b.setAttribute('aria-pressed',this.on);b.textContent=this.on?'Sound on':'Sound off'},
+  tone(f,dur,type,vol,f1){if(!this.on)return;const c=this.c,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(this.out);o.start(t);o.stop(t+dur+.05)},
+  gust(dur=1.4,vol=.22){if(!this.on)return;const c=this.c,t=c.currentTime,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise;f.type='bandpass';f.Q.value=1.2;
+    f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(1200,t+dur*.4);f.frequency.exponentialRampToValueAtTime(250,t+dur);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*.35);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(this.out);s.start(t);s.stop(t+dur+.1)},
+  puff(){this.gust(.25,.12)},
+  bell(){[220,440,554,659].forEach((f,i)=>this.tone(f,3.2-i*.5,'sine',[.16,.06,.03,.025][i]))},
+  knock(){[0,190,330].forEach(d=>setTimeout(()=>this.tone(95,.18,'triangle',.18,55),d))},
+  creak(){this.tone(170,1.1,'sawtooth',.02,120)},
+  strike(){this.tone(2600,.05,'square',.02,900)}
+};
+$('#snd').onclick=()=>snd.toggle();
+
+/* ---------- ash rises where you click ---------- */
+addEventListener('pointerdown',e=>{if(RM)return;for(let i=0;i<5;i++){const s=document.createElement('span');s.className='ash';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.style.background=['#ffb54a','#ff7a2e','#8a7a6a','#5a4a3e','#ffd37a'][i];s.style.setProperty('--x',(Math.random()*40-20)+'px');s.style.setProperty('--y',(Math.random()*-60-20)+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}});
+
+/* ---------- add to wishlist: the candles go out ---------- */
+{const b=$('#wishbtn'),lbl=b.querySelector('.lbl'),note=$('#wishnote'),cds=$$('.cd'),gh=$('#ghost');let busy=false;
+ b.onclick=async()=>{if(busy)return;busy=true;note.textContent='';
+  if(RM){lbl.textContent='Wishlisted. Rest in peace.';note.textContent='Steam page coming soon.';await wait(2600);lbl.textContent='Add to wishlist';busy=false;return}
+  const r=b.getBoundingClientRect();gh.style.left=(r.right-110)+'px';gh.style.top=(r.top-190)+'px';
+  snd.gust();
+  for(const [i,c] of [2,1,0].entries()){await wait(i?260:380);cds[c].classList.add('out');snd.puff()}
+  b.classList.add('cold','shiver');lbl.textContent='…';document.body.classList.add('dim');
+  gh.classList.remove('go');void gh.offsetWidth;gh.classList.add('go');snd.knock();
+  await wait(1700);
+  document.body.classList.remove('dim');note.textContent='Probably just the wind.';
+  await wait(900);
+  for(const c of cds){snd.strike();c.classList.remove('out');await wait(240)}
+  b.classList.remove('cold','shiver');b.classList.add('done');lbl.textContent='Wishlisted. Rest in peace.';snd.bell();
+  await wait(1200);note.textContent='Steam page coming soon.';
+  await wait(2800);b.classList.remove('done');lbl.textContent='Add to wishlist';note.textContent='';busy=false};
+}
+
+/* ---------- media viewer ---------- */
+/* Gallery items. Replace a {slot:...} entry with {src:'media/shots/name.jpg', th:'media/shots/name-th.jpg'} when screenshots arrive. */
+const MEDIA=[{src:'keyart.jpg',th:'keyart-sm.jpg',cap:'Key art'},{slot:'Screenshot'},{slot:'Screenshot'},{slot:'Screenshot'},{slot:'Screenshot'}];
+let mi=0;
+const slotHTML=(t,s)=>`<div class="slot"><b>${t}</b><span>${s}</span></div>`;
+function drawMedia(){const m=MEDIA[mi];
+  $('#stage').innerHTML=m.slot?slotHTML(m.slot+' '+mi,'Coming soon'):`<img src="${m.src}" alt="The Cross We Bear ${m.cap.toLowerCase()}">`;
+  $('#thumbs').innerHTML=MEDIA.map((x,i)=>`<button role="tab" aria-current="${i===mi}" aria-label="${x.cap||x.slot+' '+i}" data-i="${i}">${x.slot?slotHTML(String(i),''):`<img src="${x.th}" alt="" loading="lazy">`}</button>`).join('');
+  $('#vcap').textContent=`${mi+1} / ${MEDIA.length}`;$('#thumbs').children[mi].scrollIntoView({block:'nearest',inline:'nearest'})}
+$('#thumbs').onclick=e=>{const b=e.target.closest('button');if(b){mi=+b.dataset.i;drawMedia()}};
+$('#prev').onclick=()=>{mi=(mi+MEDIA.length-1)%MEDIA.length;drawMedia()};
+$('#next').onclick=()=>{mi=(mi+1)%MEDIA.length;drawMedia()};
+$('#media').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')$('#prev').click();if(e.key==='ArrowRight')$('#next').click()});
+drawMedia();
+}
+</script>
+</body>
+</html>
