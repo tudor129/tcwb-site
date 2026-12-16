@@ -243,7 +243,7 @@ footer{position:relative;z-index:2;margin-top:40px;background:#050302;color:var(
 <svg class="owl" id="owl" viewBox="0 0 74 56" aria-hidden="true"><path class="w" d="M30 28C20 16 8 14 0 18c8 2 12 8 14 14 6-4 12-5 16-4Z" fill="#0a0605"/><path class="w w2" d="M44 28c10-12 22-14 30-10-8 2-12 8-14 14-6-4-12-5-16-4Z" fill="#0a0605"/><path d="M37 16c-6 0-9 4-9 10 0 9 4 18 9 18s9-9 9-18c0-6-3-10-9-10Z" fill="#0a0605"/><path d="M29 17l3-6 3 6M45 17l-3-6-3 6" fill="#0a0605"/></svg>
 <div id="vision" aria-hidden="true">
   <div class="art"><img class="bg" src="keyart.jpg" alt=""><img class="eyes" src="eyes.png" alt=""><i class="gl l"></i><i class="gl r"></i></div>
-  <p>Don't question it.</p>
+  <p>Thank you, my child.</p>
 </div>
 <script>
 {
@@ -299,7 +299,7 @@ addEventListener('pointerdown',e=>{if(RM)return;for(let i=0;i<5;i++){const s=doc
    owl.animate([{transform:`translate(${x0}px,${y0+20}px) scale(.4)`,opacity:0},{transform:`translate(${x0-20}px,${y0-60}px) scale(.9) rotate(-8deg)`,opacity:1,offset:.15},
      {transform:`translate(${x0-W*.25}px,${y0-220}px) scale(1.1) rotate(6deg)`,opacity:1,offset:.5},{transform:`translate(${-140}px,${-120}px) scale(1.3) rotate(-10deg)`,opacity:1}],{duration:2000,easing:'cubic-bezier(.4,0,.7,1)'})};
  b.onclick=async()=>{if(busy)return;busy=true;note.textContent='';
-  if(RM){lbl.textContent='Wishlisted';note.textContent="Don't question it.";await wait(3000);lbl.textContent='Add to wishlist';note.textContent='';busy=false;return}
+  if(RM){lbl.textContent='Wishlisted';note.textContent="Thank you, my child.";await wait(3000);lbl.textContent='Add to wishlist';note.textContent='';busy=false;return}
   snd.creak(1.1,.06);b.classList.add('open');
   await wait(300);flyOwl();snd.flaps();snd.hoot();
   await wait(350);B.classList.add('vision');snd.drone();
@@ -307,7 +307,7 @@ addEventListener('pointerdown',e=>{if(RM)return;for(let i=0;i<5;i++){const s=doc
   await wait(2600);B.classList.add('jolt');snd.sting();
   await wait(260);B.classList.add('say');
   await wait(1500);B.classList.remove('vision','look','jolt','say');
-  await wait(500);b.classList.remove('open');snd.thud();lbl.textContent='Wishlisted';b.classList.add('done');note.textContent="Don't question it.";
+  await wait(500);b.classList.remove('open');snd.thud();lbl.textContent='Wishlisted';b.classList.add('done');note.textContent="Thank you, my child.";
   await wait(3200);b.classList.remove('done');lbl.textContent='Add to wishlist';note.textContent='';busy=false};
 }
 
