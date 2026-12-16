@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Cross We Bear</title>
-<meta name="claude:search" content="A Steam-store-style presentation page for The Cross We Bear, a horror caretaker game set in a candlelit church. Visitors browse key art and media, read the game description, and press a coffin-shaped Add to wishlist button that creaks open and releases an owl. Dark brown and blood red with gothic lettering.">
+<meta name="claude:search" content="A Steam-store-style presentation page for The Cross We Bear, a horror caretaker game set in a candlelit church. Visitors browse key art and media, read the game description, and press a coffin-shaped Add to wishlist button that creaks open and releases an owl while the priest in the key art stares back. Dark brown and blood red with gothic lettering.">
 <meta name="description" content="The Cross We Bear: tend the church grounds, bury the dead, and try not to question your priest's late-night... hobbies. A caretaker sim with a body count.">
 <meta property="og:image" content="keyart.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -104,18 +104,28 @@ main{position:relative;z-index:2}
 #wishbtn.done .lid{filter:brightness(1.2) drop-shadow(0 0 12px rgba(240,140,60,.6))}
 .wishnote{min-height:1.4em;margin:10px 0 0;font-size:15px;color:var(--mut);text-align:center;font-style:italic}
 /* the owl */
-.owl{position:fixed;z-index:34;width:110px;height:84px;left:0;top:0;pointer-events:none;opacity:0}
+.owl{position:fixed;z-index:37;width:110px;height:84px;filter:drop-shadow(0 0 2px rgba(255,170,110,.4));left:0;top:0;pointer-events:none;opacity:0}
 .owl .w{transform-origin:37px 30px;animation:flap .16s infinite alternate ease-in-out}
 .owl .w2{animation-delay:-.08s}
 @keyframes flap{from{transform:scaleY(1)}to{transform:scaleY(-.55)}}
-/* the priest at the window */
-#vision{position:fixed;z-index:33;left:50%;top:50%;width:min(230px,46vw);aspect-ratio:2/3;transform:translate(-50%,-58%);pointer-events:none;opacity:0;transition:opacity .6s}
-#vision svg{width:100%;height:100%;display:block;overflow:visible}
-#vision p{position:absolute;left:50%;top:104%;width:max-content;transform:translateX(-50%);margin:0;font:800 clamp(26px,4vw,40px)/1 "Grenze Gotisch",serif;color:#ecdcc2;opacity:0;transition:opacity .8s;text-shadow:0 0 18px rgba(196,42,31,.7)}
+/* the priest's eyes: the key art itself goes dark, only his eyes stay lit */
+#vision{position:fixed;inset:0;z-index:36;overflow:hidden;pointer-events:none;opacity:0;background:#000;transition:opacity .7s}
+#vision .art{position:absolute;left:50%;top:44%;width:max(150vw,150vh*1.745);aspect-ratio:1232/706;transform-origin:20.4% 21%;transform:translate(-20.4%,-21%) scale(1);transition:transform 4s cubic-bezier(.2,0,.3,1)}
+#vision .art>.bg{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.45) saturate(.7) contrast(1.15);transition:filter 1.6s ease-in}
+#vision .eyes{position:absolute;left:16.64%;top:18.41%;width:7.71%;height:5.67%;opacity:0;transition:opacity 1.2s ease-in;filter:brightness(1.2)}
+#vision .gl{position:absolute;width:2.8%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;opacity:0;mix-blend-mode:screen;
+  background:radial-gradient(closest-side,rgba(255,200,70,.55),rgba(255,120,20,.18) 45%,transparent);transition:opacity 1.4s ease-in}
+#vision .gl.l{left:18.59%;top:20.89%}#vision .gl.r{left:22.28%;top:21.1%}
+#vision::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 55% 45% at 50% 44%,transparent 20%,rgba(0,0,0,.92) 100%)}
+#vision p{position:absolute;z-index:1;left:0;right:0;bottom:14vh;margin:0;text-align:center;font:600 clamp(26px,3.6vw,44px)/1 "Grenze Gotisch",serif;letter-spacing:.04em;color:#cfc2ad;opacity:0;transition:opacity 1.4s}
 body.vision #vision{opacity:1}
+body.vision #vision .art{transform:translate(-20.4%,-21%) scale(1.22)}
+body.vision.look #vision .art>.bg{filter:brightness(.26) saturate(.6) contrast(1.1)}
+body.vision.look #vision .eyes{opacity:1;animation:stare 3s .9s infinite}
+body.vision.look #vision .gl{opacity:1;animation:stare 3s .9s infinite}
+@keyframes stare{0%,100%{filter:brightness(1.2)}46%{filter:brightness(1.5)}48%{filter:brightness(.6)}50%{filter:brightness(1.6)}}
+body.vision.jolt #vision .art{transition:transform .09s ease-out;transform:translate(-20.4%,-21%) scale(1.4)}
 body.vision.say #vision p{opacity:1}
-#vision .eye{transform-box:fill-box;transform-origin:center;transform:scaleY(0);transition:transform .14s}
-body.vision.look #vision .eye{transform:scaleY(1)}
 
 /* body */
 .body{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}
@@ -230,27 +240,9 @@ footer{position:relative;z-index:2;margin-top:40px;background:#050302;color:var(
 </main>
 <footer><span>The Cross We Bear, a game by Pustnic Games</span><span>Windows (PC) · Release date to be announced</span></footer>
 
-<svg class="owl" id="owl" viewBox="0 0 74 56" aria-hidden="true"><path class="w" d="M30 28C20 16 8 14 0 18c8 2 12 8 14 14 6-4 12-5 16-4Z" fill="#2b211b"/><path class="w w2" d="M44 28c10-12 22-14 30-10-8 2-12 8-14 14-6-4-12-5-16-4Z" fill="#2b211b"/><path d="M37 16c-6 0-9 4-9 10 0 9 4 18 9 18s9-9 9-18c0-6-3-10-9-10Z" fill="#3a2d24"/><path d="M29 17l3-6 3 6M45 17l-3-6-3 6" fill="#3a2d24"/><circle cx="33.5" cy="23" r="2.6" fill="#ffcf3a"/><circle cx="40.5" cy="23" r="2.6" fill="#ffcf3a"/><circle cx="33.5" cy="23" r="1" fill="#000"/><circle cx="40.5" cy="23" r="1" fill="#000"/></svg>
+<svg class="owl" id="owl" viewBox="0 0 74 56" aria-hidden="true"><path class="w" d="M30 28C20 16 8 14 0 18c8 2 12 8 14 14 6-4 12-5 16-4Z" fill="#0a0605"/><path class="w w2" d="M44 28c10-12 22-14 30-10-8 2-12 8-14 14-6-4-12-5-16-4Z" fill="#0a0605"/><path d="M37 16c-6 0-9 4-9 10 0 9 4 18 9 18s9-9 9-18c0-6-3-10-9-10Z" fill="#0a0605"/><path d="M29 17l3-6 3 6M45 17l-3-6-3 6" fill="#0a0605"/></svg>
 <div id="vision" aria-hidden="true">
-  <svg viewBox="0 0 200 300"><defs>
-    <radialGradient id="glass" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".6" stop-color="#b0170f"/><stop offset="1" stop-color="#4a0605"/></radialGradient>
-    <clipPath id="arc"><path d="M100 6C150 30 190 80 190 150V300H10V150C10 80 50 30 100 6Z"/></clipPath>
-    <radialGradient id="eg"><stop offset="0" stop-color="#fff3a0"/><stop offset=".5" stop-color="#ffd23a"/><stop offset="1" stop-color="#ffb000" stop-opacity="0"/></radialGradient></defs>
-    <g clip-path="url(#arc)">
-      <rect width="200" height="300" fill="url(#glass)"/>
-      <!-- him: tall hat, beard, standing just outside the glass -->
-      <g fill="#0d0504">
-        <path d="M66 36h68l-4 8H70Z"/><path d="M72 43h56l-2 42H74Z"/><path d="M75 82h50v34H75Z"/>
-        <ellipse cx="100" cy="112" rx="27" ry="31"/>
-        <path d="M68 112c0 40 12 72 32 96 20-24 32-56 32-96Z"/>
-        <path d="M12 300c-4-62 14-100 60-112h56c46 12 64 50 60 112Z"/>
-      </g>
-      <g class="eye"><ellipse cx="88" cy="110" rx="12" ry="7" fill="url(#eg)" opacity=".6"/><ellipse cx="112" cy="110" rx="12" ry="7" fill="url(#eg)" opacity=".6"/></g>
-      <g class="eye"><path d="M80 110q8-6 16 0q-8 5-16 0Z" fill="#ffd23a"/><path d="M104 110q8-6 16 0q-8 5-16 0Z" fill="#ffd23a"/><ellipse cx="88" cy="110" rx="1.4" ry="3" fill="#000"/><ellipse cx="112" cy="110" rx="1.4" ry="3" fill="#000"/></g>
-      <g stroke="#1a0a06" stroke-width="5" opacity=".85"><path d="M-60 40 200 300M-60 120 120 300M-60 200 40 300M20 0 200 180M100 0 200 100M-60 300 200 40M-60 220 180 -20M-20 300 200 80M60 300 200 160"/></g>
-    </g>
-    <path d="M100 6C150 30 190 80 190 150V300H10V150C10 80 50 30 100 6Z" fill="none" stroke="#2a1a12" stroke-width="10"/>
-  </svg>
+  <div class="art"><img class="bg" src="keyart.jpg" alt=""><img class="eyes" src="eyes.png" alt=""><i class="gl l"></i><i class="gl r"></i></div>
   <p>Don't question it.</p>
 </div>
 <script>
@@ -289,7 +281,11 @@ const snd={on:false,c:null,
     o.frequency.setValueAtTime(410,t);o.frequency.linearRampToValueAtTime(360,t+l);v.frequency.value=22;vg.gain.value=6;v.connect(vg);vg.connect(o.frequency);
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(g);g.connect(this.out);o.start(t);v.start(t);o.stop(t+l+.05);v.stop(t+l+.05)})},
   flaps(){for(let i=0;i<7;i++)setTimeout(()=>this.gust(.12,.1),i*130)},
-  drone(){[55,82.4,110.7].forEach(f=>this.tone(f,3,'sawtooth',.025))},
+  drone(){if(!this.on)return;const c=this.c,t=c.currentTime,f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.frequency.value=260;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+2.5);g.gain.exponentialRampToValueAtTime(.0001,t+5);f.connect(g);g.connect(this.out);
+    [41,43.6,61.7].forEach(fr=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=fr;o.connect(f);o.start(t);o.stop(t+5.1)})},
+  breath(){if(!this.on)return;const c=this.c,t=c.currentTime,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise;f.type='bandpass';f.frequency.value=700;f.Q.value=2;
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.08,t+1);g.gain.exponentialRampToValueAtTime(.0001,t+2.2);s.connect(f);f.connect(g);g.connect(this.out);s.start(t);s.stop(t+2.3)},
+  sting(){[466,494,698,740].forEach(f=>this.tone(f,1.4,'sawtooth',.03));this.tone(70,.6,'square',.12,30)},
   thud(){this.tone(90,.3,'triangle',.2,40)}
 };
 $('#snd').onclick=()=>snd.toggle();
@@ -306,11 +302,12 @@ addEventListener('pointerdown',e=>{if(RM)return;for(let i=0;i<5;i++){const s=doc
   if(RM){lbl.textContent='Wishlisted';note.textContent="Don't question it.";await wait(3000);lbl.textContent='Add to wishlist';note.textContent='';busy=false;return}
   snd.creak(1.1,.06);b.classList.add('open');
   await wait(300);flyOwl();snd.flaps();snd.hoot();
-  await wait(250);B.classList.add('dim','vision');snd.drone();
-  await wait(700);B.classList.add('look');
-  await wait(1300);B.classList.remove('look');B.classList.add('say');
-  await wait(1200);B.classList.remove('dim','vision','say');
-  b.classList.remove('open');snd.thud();lbl.textContent='Wishlisted';b.classList.add('done');note.textContent="Don't question it.";
+  await wait(350);B.classList.add('vision');snd.drone();
+  await wait(900);B.classList.add('look');snd.breath();
+  await wait(2600);B.classList.add('jolt');snd.sting();
+  await wait(260);B.classList.add('say');
+  await wait(1500);B.classList.remove('vision','look','jolt','say');
+  await wait(500);b.classList.remove('open');snd.thud();lbl.textContent='Wishlisted';b.classList.add('done');note.textContent="Don't question it.";
   await wait(3200);b.classList.remove('done');lbl.textContent='Add to wishlist';note.textContent='';busy=false};
 }
 
