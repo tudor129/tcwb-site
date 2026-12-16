@@ -59,8 +59,7 @@ main{position:relative;z-index:2}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(16px,3vw)}
 .panel{background:var(--pan);border:1px solid var(--line)}
 .lead{padding-top:96px}
-.lead h1{font-size:clamp(46px,7vw,80px);font-weight:800;color:var(--wax);text-shadow:0 2px 0 #000,0 0 28px rgba(240,160,75,.18)}
-.lead h1 .o{display:inline-block;width:.6em;height:.78em;vertical-align:-.02em;margin:0 .02em}
+.lead h1 .logo{height:clamp(104px,12vw,150px);width:auto;filter:drop-shadow(0 3px 0 rgba(0,0,0,.7)) drop-shadow(0 0 24px rgba(240,140,60,.18))}
 .crumb{color:var(--mut);font-size:16px;margin:0 0 6px}
 .top{align-items:start;display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:18px;margin-top:18px}
 .viewer{padding:12px}
@@ -153,8 +152,6 @@ footer{position:relative;z-index:2;margin-top:40px;background:#050302;color:var(
 <div id="dark" aria-hidden="true"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <!-- pointed arch with a cross, the "O" from the logo -->
-  <symbol id="arch" viewBox="0 0 60 78"><path d="M30 0 C48 10 58 26 58 44 V78 H2 V44 C2 26 12 10 30 0Z" fill="#efe4d2"/><path d="M30 7 C44 16 51 29 51 44 V78 H9 V44 C9 29 16 16 30 7Z" fill="#c42a1f"/><path d="M26 16h8v12h12v8H34v34h-8V36H14v-8h12z" fill="#efe4d2"/></symbol>
   <symbol id="cross" viewBox="0 0 16 22"><path d="M6 0h4v6h6v4h-6v12H6V10H0V6h6z" fill="#c42a1f"/></symbol>
 </svg>
 
@@ -167,7 +164,7 @@ footer{position:relative;z-index:2;margin-top:40px;background:#050302;color:var(
 <main id="store">
   <div class="wrap lead">
     <p class="crumb">Horror · Simulation · Caretaker</p>
-    <h1 aria-label="The Cross We Bear">The Cr<svg class="o" aria-hidden="true"><use href="#arch"/></svg>ss We Bear</h1>
+    <h1><img class="logo" src="logo.png" alt="The Cross We Bear" width="396" height="317"></h1>
     <div class="top" id="media">
       <div class="viewer panel">
         <div class="stage" id="stage"></div>
