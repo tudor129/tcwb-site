@@ -304,7 +304,8 @@ const slotHTML=(t,s)=>`<div class="slot"><b>${t}</b><span>${s}</span></div>`;
 function drawMedia(){const m=MEDIA[mi];
   $('#stage').innerHTML=m.slot?slotHTML(m.slot+' '+mi,'Coming soon'):(m.ka?`<div class="ka"><img class="bg" src="${m.src}" alt="The Cross We Bear ${m.cap.toLowerCase()}"><img class="eyes" src="eyes.png" alt=""><i class="gl l"></i><i class="gl r"></i></div>`:`<img src="${m.src}" alt="The Cross We Bear ${m.cap.toLowerCase()}">`);
   $('#thumbs').innerHTML=MEDIA.map((x,i)=>`<button role="tab" aria-current="${i===mi}" aria-label="${x.cap||x.slot+' '+i}" data-i="${i}">${x.slot?slotHTML(String(i),''):`<img src="${x.th}" alt="" loading="lazy">`}</button>`).join('');
-  $('#vcap').textContent=`${mi+1} / ${MEDIA.length}`;$('#thumbs').children[mi].scrollIntoView({block:'nearest',inline:'nearest'})}
+  $('#vcap').textContent=`${mi+1} / ${MEDIA.length}`;
+  [1,-1,2].forEach(d=>{const n=MEDIA[(mi+d+MEDIA.length)%MEDIA.length];if(n.src)new Image().src=n.src});$('#thumbs').children[mi].scrollIntoView({block:'nearest',inline:'nearest'})}
 $('#thumbs').onclick=e=>{const b=e.target.closest('button');if(b){mi=+b.dataset.i;drawMedia()}};
 $('#prev').onclick=()=>{mi=(mi+MEDIA.length-1)%MEDIA.length;drawMedia()};
 $('#next').onclick=()=>{mi=(mi+1)%MEDIA.length;drawMedia()};
