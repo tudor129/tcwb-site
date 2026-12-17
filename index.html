@@ -260,7 +260,7 @@ addEventListener('pointerdown',e=>{if(RM)return;for(let i=0;i<5;i++){const s=doc
 
 /* ---------- media viewer ---------- */
 /* Gallery items. Replace a {slot:...} entry with {src:'media/shots/name.jpg', th:'media/shots/name-th.jpg'} when screenshots arrive. */
-const MEDIA=[{src:'keyart.jpg',th:'keyart-sm.jpg',cap:'Key art',ka:1},...['s01','s02','s03','s04','s05','s06','s07','s08','s09','s10','s11','s12','s13','s14','s15','s16','s17','s18','s19','s20','s21','s22','s23','s24','s25','s26','s27','s28','s29','s30','s31'].map((n,i)=>({src:`media/shots/${n}.jpg`,th:`media/shots/${n}-th.jpg`,cap:`Screenshot ${i+1}`}))];
+const MEDIA=[{src:'keyart.jpg',th:'keyart-sm.jpg',cap:'Key art',ka:1},...['s01','s02','s03','s04','s05','s06','s07','s08','s09','s10','s11','s12','s13','s14','s15','s32','s16','s17','s18','s19','s20','s21','s22','s23','s24','s25','s26','s27','s28','s29','s30','s31'].map((n,i)=>({src:`media/shots/${n}.jpg`,th:`media/shots/${n}-th.jpg`,cap:`Screenshot ${i+1}`}))];
 let mi=0;
 const slotHTML=(t,s)=>`<div class="slot"><b>${t}</b><span>${s}</span></div>`;
 function drawMedia(){const m=MEDIA[mi];
