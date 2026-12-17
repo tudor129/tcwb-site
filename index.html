@@ -43,8 +43,6 @@ header{position:fixed;top:0;left:0;right:0;z-index:35;display:flex;align-items:c
 header nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
 header nav a{color:var(--mut);text-decoration:none;padding:10px 12px;white-space:nowrap;font-weight:600}
 header nav a:hover{color:var(--ink)}
-.snd{background:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;color:var(--mut);white-space:nowrap;cursor:pointer}
-.snd[aria-pressed=true]{color:var(--ink);border-color:var(--glow)}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:12px 22px;border:0;background:var(--blood);color:#fff4ea;font-weight:700;font-size:18px;text-decoration:none;cursor:pointer;
   box-shadow:inset 0 1px 0 rgba(255,210,180,.35),inset 0 -3px 0 rgba(0,0,0,.35);transition:transform .12s,background .4s,box-shadow .6s}
@@ -162,7 +160,6 @@ footer{position:relative;z-index:2;margin-top:40px;background:#050302;color:var(
 <header>
   <a class="brand" href="#store"><svg><use href="#cross"/></svg>The Cross We Bear</a>
   <nav aria-label="Sections"><a href="#media">Media</a><a href="#about">About</a><a href="#details">Details</a></nav>
-  <button class="snd" id="snd" aria-pressed="false">Sound off</button>
 </header>
 
 <main id="store">
@@ -241,41 +238,6 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* ---------- candlelight follows the pointer ---------- */
 addEventListener('pointermove',e=>{const s=document.documentElement.style;s.setProperty('--mx',e.clientX+'px');s.setProperty('--my',e.clientY+'px')},{passive:true});
 
-/* ---------- sound (all generated, no files) ---------- */
-const snd={on:false,c:null,
-  init(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;const c=this.c=new C();
-    this.out=c.createGain();this.out.gain.value=.8;this.out.connect(c.destination);
-    const n=c.sampleRate*4,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;this.noise=b;
-    /* low night wind */
-    const s=c.createBufferSource();s.buffer=b;s.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=380;bp.Q.value=.8;
-    const g=c.createGain();g.gain.value=.05;s.connect(bp);bp.connect(g);g.connect(this.out);s.start();
-    const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.07;lg.gain.value=220;lfo.connect(lg);lg.connect(bp.frequency);lfo.start();
-    const lfo2=c.createOscillator(),lg2=c.createGain();lfo2.frequency.value=.11;lg2.gain.value=.035;lfo2.connect(lg2);lg2.connect(g.gain);lfo2.start();
-    /* now and then, something in the distance */
-    setInterval(()=>{if(this.on&&Math.random()<.25)Math.random()<.5?this.knock():this.creak()},9000);return true},
-  toggle(){if(!this.c&&!this.init())return;this.on=!this.on;this.on?this.c.resume():this.c.suspend();const b=$('#snd');b.setAttribute('aria-pressed',this.on);b.textContent=this.on?'Sound on':'Sound off'},
-  tone(f,dur,type,vol,f1){if(!this.on)return;const c=this.c,t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(this.out);o.start(t);o.stop(t+dur+.05)},
-  gust(dur=1.4,vol=.22){if(!this.on)return;const c=this.c,t=c.currentTime,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise;f.type='bandpass';f.Q.value=1.2;
-    f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(1200,t+dur*.4);f.frequency.exponentialRampToValueAtTime(250,t+dur);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*.35);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(this.out);s.start(t);s.stop(t+dur+.1)},
-  knock(){[0,190,330].forEach(d=>setTimeout(()=>this.tone(95,.18,'triangle',.18,55),d))},
-  /* wood creak: a slow rasp of tiny clicks through a resonant filter */
-  creak(dur=1.1,vol=.04){if(!this.on)return;const c=this.c,t=c.currentTime,o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();
-    o.type='sawtooth';o.frequency.setValueAtTime(38,t);o.frequency.linearRampToValueAtTime(22,t+dur*.5);o.frequency.linearRampToValueAtTime(55,t+dur);
-    f.type='bandpass';f.frequency.value=900;f.Q.value=6;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol*4,t+.08);g.gain.setValueAtTime(vol*4,t+dur*.8);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    o.connect(f);f.connect(g);g.connect(this.out);o.start(t);o.stop(t+dur+.05)},
-  hoot(){if(!this.on)return;const c=this.c;[[0,.35],[.5,.2],[.75,.55]].forEach(([d,l])=>{const t=c.currentTime+.2+d,o=c.createOscillator(),v=c.createOscillator(),vg=c.createGain(),g=c.createGain();
-    o.frequency.setValueAtTime(410,t);o.frequency.linearRampToValueAtTime(360,t+l);v.frequency.value=22;vg.gain.value=6;v.connect(vg);vg.connect(o.frequency);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.09,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(g);g.connect(this.out);o.start(t);v.start(t);o.stop(t+l+.05);v.stop(t+l+.05)})},
-  flaps(){for(let i=0;i<7;i++)setTimeout(()=>this.gust(.12,.1),i*130)},
-  drone(){if(!this.on)return;const c=this.c,t=c.currentTime,f=c.createBiquadFilter(),g=c.createGain();f.type='lowpass';f.frequency.value=260;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+2.5);g.gain.exponentialRampToValueAtTime(.0001,t+5);f.connect(g);g.connect(this.out);
-    [41,43.6,61.7].forEach(fr=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=fr;o.connect(f);o.start(t);o.stop(t+5.1)})},
-  breath(){if(!this.on)return;const c=this.c,t=c.currentTime,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=this.noise;f.type='bandpass';f.frequency.value=700;f.Q.value=2;
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.08,t+1);g.gain.exponentialRampToValueAtTime(.0001,t+2.2);s.connect(f);f.connect(g);g.connect(this.out);s.start(t);s.stop(t+2.3)},
-  sting(){[466,494,698,740].forEach(f=>this.tone(f,1.4,'sawtooth',.03));this.tone(70,.6,'square',.12,30)},
-  thud(){this.tone(90,.3,'triangle',.2,40)}
-};
-$('#snd').onclick=()=>snd.toggle();
 
 /* ---------- ash rises where you click ---------- */
 addEventListener('pointerdown',e=>{if(RM)return;for(let i=0;i<5;i++){const s=document.createElement('span');s.className='ash';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.style.background=['#ffb54a','#ff7a2e','#8a7a6a','#5a4a3e','#ffd37a'][i];s.style.setProperty('--x',(Math.random()*40-20)+'px');s.style.setProperty('--y',(Math.random()*-60-20)+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}});
@@ -286,10 +248,10 @@ addEventListener('pointerdown',e=>{if(RM)return;for(let i=0;i<5;i++){const s=doc
    owl.animate([{transform:`translate(${x0}px,${y0+20}px) scale(.4)`,opacity:0},{transform:`translate(${x0-20}px,${y0-60}px) scale(.9) rotate(-8deg)`,opacity:1,offset:.15},
      {transform:`translate(${x0-W*.25}px,${y0-220}px) scale(1.1) rotate(6deg)`,opacity:1,offset:.5},{transform:`translate(${-140}px,${-120}px) scale(1.3) rotate(-10deg)`,opacity:1}],{duration:2000,easing:'cubic-bezier(.4,0,.7,1)'})};
  b.onclick=async()=>{if(busy)return;busy=true;note.textContent='';
-  snd.creak(1.1,.06);b.classList.add('open');
-  await wait(300);if(!RM)flyOwl();snd.flaps();snd.hoot();
-  await wait(400);B.classList.add('stare');snd.drone();snd.breath();
-  await wait(900);b.classList.remove('open');snd.thud();lbl.textContent='Thank you, my child.';b.classList.add('done');note.textContent='Steam page coming soon.';
+  b.classList.add('open');
+  await wait(300);if(!RM)flyOwl();
+  await wait(400);B.classList.add('stare');
+  await wait(900);b.classList.remove('open');lbl.textContent='Thank you, my child.';b.classList.add('done');note.textContent='Steam page coming soon.';
   await wait(3000);B.classList.remove('stare');
   await wait(3200);b.classList.remove('done');lbl.textContent='Add to wishlist';note.textContent='';busy=false};
 }
